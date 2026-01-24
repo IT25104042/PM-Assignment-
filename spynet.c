@@ -43,6 +43,10 @@ void free_grid();
 void place_items();
 void display_grid();
 void display_player_status(int player_nu);
+int get_player_input(int player_num);
+void computer_move(int player_num);
+int validate_move(int player_num, int new_row, int new_col);
+void move_player(int player_num, int new_row, int new_col);
 
 int main()
 {
@@ -184,5 +188,83 @@ void display_player_status(int player_num)             // Display current player
     printf("\nPlayer %d (%c) Status:\n", player_num + 1, players[player_num].symbol);
     printf("Lives: %d\n", players[player_num].lives);
     printf("Intel Collected: %d/3\n", players[player_num].intel);
+}
+
+int get_player_input(int player_num)       // Get input from user
+{
+    char move;
+    int new_row = players[player_num].row;
+    int new_col = players[player_num].col;
+
+    printf("\nEnter move (W=Up, D=Left, S=Down, A=Right, Q=Quit): ");
+    scanf(" %c", &move);
+
+    if (move >= 'a' && move <= 'z')        // Convert to uppercase
+    {
+        move = move - 32;
+    }
+
+    if (move == 'Q')           // Check if player wants to quit
+    {
+        players[player_num].active = 0;
+        printf("Player %d has quit the game.\n", player_num + 1);
+        return 0;
+    }
+
+    if (move == 'W') new_row--;
+    else if (move == 'S') new_row++;
+    else if (move == 'A') new_col--;
+    else if (move == 'D') new_col++;
+    else {
+        printf("Invalid input. You lose 1 life.\n");
+        players[player_num].lives--;
+        return 1;
+    }
+
+    if (validate_move(player_num, new_row, new_col))       // Validate and make the move
+    {
+        move_player(player_num, new_row, new_col);
+    } else {
+        printf("Invalid move. You lose 1 life.\n");
+        players[player_num].lives--;
+    }
+
+    return 1;
+}
+
+void computer_move(int player_num)     // Computer makes automaticaly move
+{
+    int new_row, new_col;
+    int valid = 0;
+    int attempts = 0;
+
+    printf("\nComputer Player %d is thinking...\n", player_num + 1);
+
+    while (!valid && attempts < 10)           // Try random moves until valid one found (max 10 attempts)
+        {
+        new_row = players[player_num].row;
+        new_col = players[player_num].col;
+
+
+        int direction = rand() % 4;    // Random direction
+        if (direction == 0) new_row--;      // Up
+        else if (direction == 1) new_row++; // Down
+        else if (direction == 2) new_col--; // Left
+        else new_col++;                     // Right
+
+        if (validate_move(player_num, new_row, new_col))
+        {
+            move_player(player_num, new_row, new_col);
+            valid = 1;
+            printf("Computer moved.\n");
+        }
+        attempts++;
+    }
+
+    if (!valid)            // If no valid move found, lose a life
+    {
+        printf("Computer couldn't find valid move. Lost 1 life.\n");
+        players[player_num].lives--;
+    }
 }
 }
