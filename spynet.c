@@ -37,7 +37,7 @@ Player players[3];     // Array to store up to 3 players
 int num_players;       // Number of players in the game
 FILE* log_file;        // Log file pointer
 
-
+void initialize_game(int part);
 void create_grid();
 void free_grid();
 void place_items();
@@ -61,6 +61,56 @@ int main()
     {
         printf("Invalid size. Using default size 10.\n");
         N = 10;
+    }
+   printf("\nSelect game mode:\n");
+    printf("1.Single Player\n");
+    printf("2.Two Players\n");
+    printf("3.Three Players\n");
+    printf("Enter choice (1-3): ");
+    scanf("%d", &choice);
+
+    if (choice < 1 || choice > 3)
+    {
+        printf("Invalid choice\n");
+        return 1;
+    }
+
+    return 0;
+}
+
+void initialize_game(int part)  // Initialize the game on part
+{
+
+    num_players = part;     // Set number of players on part
+
+        for (int i = 0; i < num_players; i++)   // Initialize players
+    {
+        players[i].lives = 3;
+        players[i].intel = 0;
+        players[i].active = 1;
+        players[i].is_computer = 0; 	// Default to human
+
+        if (i == 0) players[i].symbol = PLAYER1;            // Set symbols
+        else if (i == 1) players[i].symbol = PLAYER2;
+        else players[i].symbol = PLAYER3;
+    }
+
+    if (part == 2) {        //ask if player 2 is computer
+        int comp_choice;
+        printf("Is Player 2 a computer? (1=Yes, 0=No): ");
+        scanf("%d", &comp_choice);
+        players[1].is_computer = comp_choice;
+    }
+
+        if (part == 3)      //ask which players are computers
+    {
+        for (int i = 1; i < 3; i++)
+        {
+            int comp_choice;
+            printf("Is Player %d a computer? (1=Yes, 0=No): ", i + 1);
+            scanf("%d", &comp_choice);
+            players[i].is_computer = comp_choice;
+        }
     }
 
      void create_grid()   // Create grid dynamically
